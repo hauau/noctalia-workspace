@@ -13,6 +13,31 @@
 <hyperframes-player width="680" height="424" muted audio-locked low-power-idle disable-click-to-play assets-loading-ui="none" aria-label="Animated Hyprland desktop showing the workspace bar"></hyperframes-player>
 <div class="transport"><button type="button" class="play" disabled aria-label="Play demo">Play</button><input aria-label="Demo position" type="range" min="0" max="16" step="0.01" value="0" disabled><output class="clock" aria-hidden="true">0:00 / 0:16</output></div><p id="status" role="status" hidden></p><noscript>Enable JavaScript to play the 16-second demo.</noscript></figure>
 </div>
+<section class="parts" aria-labelledby="parts-title">
+<svg class="sprite" aria-hidden="true">
+<symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#88bbef"/><circle cx="12" cy="12" r="8" fill="#5082c3"/><path d="m17.8 5.7-3.2 9-8.5 3.7 3.4-9Z" fill="#fff2df"/><path d="m17.8 5.7-5.7 6.5-2.6-2.8Z" fill="#f77872"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><rect x="1" y="2" width="22" height="20" rx="5" fill="#374656" stroke="#97beb6"/><path d="m6 8 4 4-4 4m7 0h5" fill="none" stroke="#c0e1cc" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M2 10a10 10 0 0 1 20 0c0 6-5 10-11 10l-7 3 1-6a9 9 0 0 1-3-7Z" fill="#b7a5f0"/><path d="M7 11h10m-10 4h7" stroke="#544378" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="21" rx="4" fill="#f1cf85"/><path d="M8 3v19m3-14h6m-6 5h6" fill="none" stroke="#795f49" stroke-width="1.4"/></symbol>
+<symbol id="pin" viewBox="-10 -10 20 20"><circle r="6.5" fill="none" stroke="#f7f5ef" stroke-width="4.6"/><circle r="6.5" fill="none" stroke="#292735" stroke-width="1.5" stroke-dasharray="2.7 2.4"/><circle r="2.2" fill="#292735" stroke="#f7f5ef" stroke-width="1.6" paint-order="stroke"/></symbol>
+</svg>
+<div class="parts-intro"><h2 id="parts-title">Parts of the <em>bar</em></h2><p>What each part does, and what you can change.</p></div>
+<div class="part"><div class="art" aria-hidden="true"><div class="frag"><span class="pl ico on"><svg class="ic"><use href="#i-web"/></svg></span><span class="pl ico"><svg class="ic"><use href="#i-term"/></svg></span><span class="pl ico"><svg class="ic"><use href="#i-chat"/></svg></span></div>
+<svg class="wire" viewBox="0 0 168 124"><path d="M73 71 108 36H168"/><use href="#pin" x="57" y="67" width="20" height="20"/></svg></div>
+<div class="say"><h3>App icons</h3><p>Each pill shows the icon of the largest window on its workspace.</p></div></div>
+<div class="part"><div class="art" aria-hidden="true"><div class="frag"><span class="pl on"><svg class="ic"><use href="#i-web"/></svg><span class="name">Web</span></span></div>
+<svg class="wire" viewBox="0 0 168 124"><path d="M68 71 103 36H168"/><use href="#pin" x="52" y="67" width="20" height="20"/></svg></div>
+<div class="say"><h3>Workspace names</h3><p>Give a workspace your own name in the settings, such as <code>1 = "Web"</code>. The name shows beside the icon.</p></div></div>
+<div class="part"><div class="art" aria-hidden="true"><div class="frag hint"><span class="pl"><span class="tl"><svg class="ic"><use href="#i-term"/></svg><b class="bdg">2</b></span>Term</span></div><span class="kbd">Super</span>
+<svg class="wire" viewBox="0 0 168 124"><path d="M35 71 70 36H168"/><use href="#pin" x="19" y="67" width="20" height="20"/></svg></div>
+<div class="say"><h3>Number hints</h3><p>Hold Super. The icons shrink and each workspace shows its number. Release Super to hide the numbers.</p></div></div>
+<div class="part"><div class="art" aria-hidden="true"><div class="frag"><span class="pl ico">4</span><span class="pl pad"><svg class="ic"><use href="#i-note"/></svg><span class="name">Notes</span></span></div>
+<svg class="wire" viewBox="0 0 168 124"><path d="M116 72 152 36H168"/><use href="#pin" x="100" y="68" width="20" height="20"/></svg></div>
+<div class="say"><h3>Scratchpad label</h3><p>The scratchpad has a separate pill. Set its label, or leave the label empty to show only the icon.</p></div></div>
+<div class="part"><div class="art" aria-hidden="true"><div class="frag"><span class="pl ico flow on"><svg class="ic"><use href="#i-web"/></svg></span><span class="pl ico flow"><svg class="ic"><use href="#i-term"/></svg></span><span class="pl ico flow"><svg class="ic"><use href="#i-chat"/></svg></span></div>
+<svg class="wire" viewBox="0 0 168 124"><path d="M84 71 119 36H168"/><use href="#pin" x="68" y="67" width="20" height="20"/></svg></div>
+<div class="say"><h3>Fluid switching</h3><p>The active pill grows and changes color in one smooth motion. You can set the speed.</p></div></div>
+</section>
 <footer><span class="rubric">Bench notes</span>{{METRICS}}</footer></main>
 <script type="application/json" id="composition">{{FILM}}</script>
 <script>{{HYPERFRAMES}}</script><script>{{TRANSPORT}}</script>
