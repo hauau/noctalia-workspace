@@ -1,0 +1,28 @@
+/target/
+node_modules/
+__pycache__/
+*.pyc
+
+# Local editor state and transient output.
+/.idea/
+/.vscode/
+*.swp
+*~
+.DS_Store
+*.log
+*.profraw
+/screenshots/
+/recordings/
+
+# Local configuration may contain host paths, credentials or signing keys.
+.env
+.env.*
+.envrc
+.npmrc
+.cargo/credentials*
+.git-credentials
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx

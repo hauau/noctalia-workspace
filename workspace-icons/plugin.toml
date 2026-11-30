@@ -1,0 +1,217 @@
+id = "hau/workspace-icons"
+name = "Workspace Icons"
+version = "1.2.0"
+plugin_api = 52
+author = "hau"
+icon = "layout-grid"
+description = "Animated, themeable workspace pills with app icons, optional empty slots 1–10, and custom names. Hold Super for number badges inside each icon space; names stay fixed and empty unnamed workspaces keep their number visible. The hint animation has its own duration setting. Scratchpad has independent appearance controls. Click to switch or toggle scratchpad; scroll to navigate; right-click for options."
+
+[[setting]]
+key = "show_empty"
+type = "bool"
+label_key = "settings.show_empty.label"
+description_key = "settings.show_empty.description"
+default = true
+
+[[setting]]
+key = "empty_count"
+type = "int"
+label_key = "settings.empty_count.label"
+description_key = "settings.empty_count.description"
+default = 10
+min = 1
+max = 10
+visible_when = { key = "show_empty", values = ["true"] }
+
+[[setting]]
+key = "workspace_names"
+type = "string_map"
+label_key = "settings.workspace_names.label"
+description_key = "settings.workspace_names.description"
+default = {}
+
+[[setting]]
+key = "number_animation_duration"
+type = "int"
+label_key = "settings.number_animation_duration.label"
+description_key = "settings.number_animation_duration.description"
+default = 120
+min = 0
+max = 800
+step = 10
+
+[[setting]]
+key = "scratchpad_label"
+type = "string"
+label_key = "settings.scratchpad_label.label"
+description_key = "settings.scratchpad_label.description"
+default = "Scratchpad"
+
+[[setting]]
+key = "scratchpad_gap"
+type = "int"
+label_key = "settings.scratchpad_gap.label"
+description_key = "settings.scratchpad_gap.description"
+default = 8
+min = 0
+max = 24
+
+[[setting]]
+key = "scratchpad_icon_size"
+type = "int"
+label_key = "settings.scratchpad_icon_size.label"
+description_key = "settings.scratchpad_icon_size.description"
+default = 14
+min = 8
+max = 24
+
+[[setting]]
+key = "scratchpad_pill_height"
+type = "int"
+label_key = "settings.scratchpad_pill_height.label"
+description_key = "settings.scratchpad_pill_height.description"
+default = 22
+min = 18
+max = 30
+
+[[setting]]
+key = "scratchpad_active_pill_size"
+type = "double"
+label_key = "settings.scratchpad_active_pill_size.label"
+description_key = "settings.scratchpad_active_pill_size.description"
+default = 1.0
+min = 0.5
+max = 4.0
+step = 0.05
+
+[[setting]]
+key = "scratchpad_inactive_pill_size"
+type = "double"
+label_key = "settings.scratchpad_inactive_pill_size.label"
+description_key = "settings.scratchpad_inactive_pill_size.description"
+default = 1.0
+min = 0.5
+max = 4.0
+step = 0.05
+
+[[setting]]
+key = "scratchpad_pill_radius"
+type = "int"
+label_key = "settings.scratchpad_pill_radius.label"
+description_key = "settings.scratchpad_pill_radius.description"
+default = 11
+min = 0
+max = 30
+
+[[setting]]
+key = "scratchpad_active_color"
+type = "color"
+label_key = "settings.scratchpad_active_color.label"
+default = "primary"
+
+[[setting]]
+key = "scratchpad_inactive_color"
+type = "color"
+label_key = "settings.scratchpad_inactive_color.label"
+default = "surface_container"
+
+[[setting]]
+key = "scratchpad_active_text_color"
+type = "color"
+label_key = "settings.scratchpad_active_text_color.label"
+default = "on_primary"
+
+[[setting]]
+key = "scratchpad_text_color"
+type = "color"
+label_key = "settings.scratchpad_text_color.label"
+default = "on_surface"
+
+[[setting]]
+key = "animation_duration"
+type = "int"
+label_key = "settings.animation_duration.label"
+description_key = "settings.animation_duration.description"
+default = 200
+min = 0
+max = 800
+
+[[setting]]
+key = "pill_height"
+type = "int"
+label_key = "settings.pill_height.label"
+description_key = "settings.pill_height.description"
+default = 26
+min = 18
+max = 30
+
+[[setting]]
+key = "active_pill_size"
+type = "double"
+label_key = "settings.active_pill_size.label"
+description_key = "settings.active_pill_size.description"
+default = 1.65
+min = 0.5
+max = 4.0
+
+[[setting]]
+key = "inactive_pill_size"
+type = "double"
+label_key = "settings.inactive_pill_size.label"
+description_key = "settings.inactive_pill_size.description"
+default = 1.0
+min = 0.5
+max = 4.0
+
+[[setting]]
+key = "pill_radius"
+type = "int"
+label_key = "settings.pill_radius.label"
+description_key = "settings.pill_radius.description"
+default = 13
+min = 0
+max = 30
+
+[[setting]]
+key = "pill_gap"
+type = "int"
+label_key = "settings.pill_gap.label"
+default = 4
+min = 0
+max = 16
+
+[[setting]]
+key = "active_color"
+type = "color"
+label_key = "settings.active_color.label"
+description_key = "settings.active_color.description"
+default = "primary"
+
+[[setting]]
+key = "occupied_color"
+type = "color"
+label_key = "settings.occupied_color.label"
+default = "surface_container/0.35"
+
+[[setting]]
+key = "empty_color"
+type = "color"
+label_key = "settings.empty_color.label"
+default = "surface_container/0.15"
+
+[[setting]]
+key = "active_text_color"
+type = "color"
+label_key = "settings.active_text_color.label"
+default = "on_primary"
+
+[[setting]]
+key = "text_color"
+type = "color"
+label_key = "settings.text_color.label"
+default = "on_surface"
+
+[[widget]]
+id = "bar"
+entry = "widget.luau"
+hover_highlight = false
