@@ -102,5 +102,5 @@ noctalia msg plugin hau/workspace-icons:bar focused refresh
 
 ## CREDITS
 
-- **[hauau](https://github.com/hauau)** — Workspace Icons. The plugin, Rust helper, bridge and benchmark use [GPL-3.0-only](LICENSE). The separate presentation in `demo/` uses the [MIT license](demo/LICENSE).
-- **[Remotion](https://www.remotion.dev/)** — Build tool for the film, under its [own license](https://www.remotion.dev/docs/license). The standalone page contains the exported frames and first-party playback code, not the Remotion or React runtime. To rebuild it, run `npm ci && npm run build` in `demo/`.
+- **[hauau](https://github.com/hauau)** — Workspace Icons. The plugin, Rust helper, bridge and benchmark use [GPL-3.0-only](LICENSE). The original demo artwork and code use the [MIT license](demo/LICENSE).
+- **[HyperFrames](https://hyperframes.heygen.com/)** — The demo uses its Apache-2.0 player and runtime. Edit the seekable composition in [`demo/film/index.html`](demo/film/index.html). Run `npm ci && npm run build` in `demo/` to lint the composition and pack it into one offline page with its license notices.
