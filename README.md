@@ -17,8 +17,8 @@ Clone the repository somewhere you intend to keep it and build the helper. Regis
 
 ```sh
 mkdir -p "$HOME/src"
-git clone https://github.com/hauau/noctalia-workspace-indicator.git "$HOME/src/noctalia-workspace-indicator"
-cd "$HOME/src/noctalia-workspace-indicator"
+git clone https://github.com/hauau/noctalia-workspace.git "$HOME/src/noctalia-workspace"
+cd "$HOME/src/noctalia-workspace"
 cargo build --release --locked --target-dir target
 noctalia msg plugins source add workspace-icons path "$PWD"
 noctalia msg plugins enable hau/workspace-icons
@@ -34,7 +34,7 @@ noctalia msg plugins enable hau/workspace-icons
 For Super-key hints, add this line to your [Hyprland Lua configuration](https://wiki.hypr.land/configuring/core/#using-multiple-configuration-files), adjusting the path if you cloned elsewhere. Run `hyprctl reload` to load the bridge. It forwards only whether either Super key is held; it does not grab keys or forward other keystrokes.
 
 ```lua
-dofile(os.getenv("HOME") .. "/src/noctalia-workspace-indicator/hyprland.lua")
+dofile(os.getenv("HOME") .. "/src/noctalia-workspace/hyprland.lua")
 ```
 
 Add `hau/workspace-icons:bar` from Noctalia's bar widget picker. Click a workspace to switch, scroll to navigate, or right-click for settings. The active pill follows the bar's monitor. By default, slots 1–10 stay visible; occupied or active workspaces outside that range still appear. Empty numbered slots without a custom label always show their number.
