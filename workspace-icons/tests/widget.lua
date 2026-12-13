@@ -67,7 +67,7 @@ local function widget(overrides, vertical)
             json = { encode = encode, decode = function(value) return value end },
             runStream = function(_, callback) state.stream = callback; return true end,
             appIconPath = function(app)
-                assert(state.phase == "update", "icon resolution interrupted snapshot rendering")
+                assert(state.phase == "update" or state.phase == "tick", "icon resolution interrupted snapshot rendering")
                 assert(state.tree and find(state.tree, "1"), "pills must already be visible before icon lookup")
                 state.lookupCount = state.lookupCount + 1
                 if state.abortLookup then state.abortLookup = false; error("simulated native icon timeout") end
@@ -100,6 +100,16 @@ local function widget(overrides, vertical)
         local before = state.lookupCount
         environment.update()
         assert(state.lookupCount - before <= 1, "cold icon lookups must not be batched in one callback")
+    end
+    function state.pulse(now)
+        state.phase = "tick"
+        state.now = now
+        local before = state.lookupCount
+        state.stream(true)
+        assert(state.lookupCount - before <= 1, "cold icon lookups must not be batched in one callback")
+    end
+    function state.hover(key)
+        environment.onWorkspaceHover("true", key)
     end
     return state
 end
@@ -148,6 +158,38 @@ late.paths.browser = "/icons/new-browser.svg"
 for now = 100, 1400, 100 do late.tick(now) end
 local icon = find(late.tree.children[1], "icon")
 assert(icon.kind == "image" and icon.props.path == late.paths.browser, "late desktop entries must appear without a workspace change")
+
+-- A panel close that never finishes (its output vanished) stops update() for good.
+-- The observer's ticks must then load icons and finish a switch on their own.
+local stalled = widget({ animation_duration = 200 })
+stalled.paths = { browser = "/icons/browser.svg", terminal = "/icons/terminal.svg", chat = "/icons/chat.svg" }
+stalled.emit(rows())
+stalled.pulse(16)
+assert(stalled.lookupCount == 0, "ticks must leave a merely late update() alone")
+for now = 160, 256, 16 do stalled.pulse(now) end
+for index, app in ipairs({ "browser", "terminal", "chat" }) do
+    local artwork = find(stalled.tree.children[index], "icon")
+    assert(artwork.kind == "image" and artwork.props.path == stalled.paths[app], "icons must load without update()")
+end
+local switched = rows()
+switched[1].active, switched[2].active = false, true
+stalled.now = 1000
+stalled.emit(switched)
+stalled.pulse(1100)
+local midWidth = find(stalled.tree, "2").props.minWidth
+assert(midWidth > 24 and midWidth < 36, "a switch must keep moving on ticks alone")
+stalled.pulse(1216)
+assert(find(stalled.tree, "2").props.minWidth == 36 and find(stalled.tree, "1").props.minWidth == 24,
+    "a switch must reach the new workspace without update()")
+local restingFill = find(stalled.tree, "3").props.fill
+stalled.hover("3")
+assert(find(stalled.tree, "3").props.fill ~= restingFill, "hover must show at once when nothing will ease it")
+stalled.tick(1300)
+switched[3].app = "mail"
+stalled.emit(switched)
+local lookups = stalled.lookupCount
+stalled.pulse(1316)
+assert(stalled.lookupCount == lookups, "a returning update() must take the clock back from ticks")
 
 -- Scratchpad geometry, artwork, and palette must not inherit numbered pill settings.
 local customized = widget({

@@ -17,6 +17,10 @@ with subprocess.Popen([binary, "observe", json.dumps(options)], stdout=subproces
         snapshot = json.loads(observer.stdout.readline())
         if snapshot["error"]:
             raise SystemExit("No Hyprland snapshot. Run this in a Hyprland session.")
+        # Ticks follow each snapshot for a second; sample only once they stop.
+        while select.select([observer.stdout], [], [], 1.5)[0]:
+            if observer.stdout.readline().strip() != b"true":
+                raise SystemExit("The workspace state changed. Repeat with the bar at rest.")
         proc = Path(f"/proc/{observer.pid}")
         # The observer has one thread. schedstat reports its scheduled CPU time in ns.
         def cpu_ns():

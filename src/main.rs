@@ -2,9 +2,10 @@
 //! Noctalia loads `workspace-icons/` as a path source. Luau retains native icon lookup and
 //! animation; this binary owns the workspace model and all Hyprland IPC.
 //!
-//! `observe <options-json>` writes `{rows,error}` on workspace changes and a JSON
-//! number (0..1) per Super transition frame. A one-second direct-socket snapshot
-//! catches resizes. Explicit `snapshot` results never overwrite the hint phase.
+//! `observe <options-json>` writes `{rows,error}` on workspace changes, `true`
+//! ticks for a second after each, and a JSON number (0..1) per Super transition
+//! frame. A one-second direct-socket snapshot catches resizes. Explicit
+//! `snapshot` results never overwrite the hint phase.
 //! `focus <workspace-target>` dispatches a switch.
 
 mod hypr;
@@ -21,7 +22,8 @@ use model::{Options, Row};
 
 const SNAPSHOT_INTERVAL: Duration = Duration::from_secs(1);
 const EVENT_COALESCE: Duration = Duration::from_millis(16);
-const HINT_FRAME: Duration = Duration::from_millis(16);
+const SETTLE: Duration = Duration::from_secs(1);
+const FRAME: Duration = Duration::from_millis(16);
 
 // Bar update() is suspended during panel transitions, including the launcher
 // opened by releasing Super. Pace hints on the existing IPC poll, only in flight.
@@ -46,7 +48,7 @@ impl HintMotion {
         // Reverse from the last frame sent, never an unseen extrapolated frame.
         self.target = target;
         self.end = now + self.duration.mul_f64((target - self.phase).abs());
-        self.next = (self.phase != target).then(|| self.end.min(now + HINT_FRAME));
+        self.next = (self.phase != target).then(|| self.end.min(now + FRAME));
     }
 
     fn sample(&mut self, now: Instant) -> Option<f64> {
@@ -59,9 +61,32 @@ impl HintMotion {
         } else {
             let remaining = (self.end - now).as_secs_f64() / self.duration.as_secs_f64();
             self.phase = if self.target == 0.0 { remaining } else { 1.0 - remaining };
-            self.next = Some(self.end.min(now + HINT_FRAME));
+            self.next = Some(self.end.min(now + FRAME));
         }
         Some(self.phase)
+    }
+}
+
+// A panel transition that never finishes (its output vanished mid-close) suspends
+// update() for good. Tick after each state so the widget can still load cold
+// icons and finish the switch; it ignores ticks while update() is arriving.
+struct Settle {
+    until: Instant,
+    next: Option<Instant>,
+}
+
+impl Settle {
+    fn start(&mut self, now: Instant) {
+        self.until = now + SETTLE;
+        self.next = Some(now + FRAME);
+    }
+
+    fn sample(&mut self, now: Instant) -> bool {
+        if self.next.is_none_or(|next| now < next) {
+            return false;
+        }
+        self.next = (now + FRAME <= self.until).then(|| now + FRAME);
+        true
     }
 }
 
@@ -102,6 +127,7 @@ fn observe(hypr: &Hyprland, options: &Options) -> io::Result<()> {
         })
         .ok();
     let mut hints = HintMotion::new(Duration::from_millis(options.number_animation_duration), Instant::now());
+    let mut settle = Settle { until: Instant::now(), next: None };
     if events.is_some() {
         hypr.request_super_state()?;
     }
@@ -115,15 +141,19 @@ fn observe(hypr: &Hyprland, options: &Options) -> io::Result<()> {
         if let Some(phase) = hints.sample(now) {
             emit(&mut out, &phase)?;
         }
+        if settle.sample(now) {
+            emit(&mut out, &true)?;
+        }
         if now >= next_snapshot {
             let updated = snapshot(hypr, options);
             if previous.as_ref() != Some(&updated) {
                 emit(&mut out, &updated)?;
                 previous = Some(updated);
+                settle.start(Instant::now());
             }
             next_snapshot = Instant::now() + SNAPSHOT_INTERVAL;
         }
-        let deadline = hints.next.map_or(next_snapshot, |frame| frame.min(next_snapshot));
+        let deadline = [hints.next, settle.next].into_iter().flatten().fold(next_snapshot, Instant::min);
         let wait = deadline.saturating_duration_since(Instant::now());
         // Round up sub-millisecond waits; floor rounding would spin until the deadline.
         let timeout = wait
@@ -263,5 +293,21 @@ mod tests {
             assert_eq!(hints.sample(now), Some(phase));
             assert_eq!(hints.next, None);
         }
+    }
+
+    #[test]
+    fn ticks_follow_a_state_at_frame_pace_then_stop() {
+        let start = Instant::now();
+        let mut settle = Settle { until: start, next: None };
+        assert!(!settle.sample(start + SETTLE), "an idle observer must stay silent");
+        settle.start(start);
+        assert!(!settle.sample(start + FRAME / 2));
+        let (mut ticks, mut last) = (0, start);
+        while let Some(next) = settle.next {
+            assert!(settle.sample(next));
+            (ticks, last) = (ticks + 1, next);
+        }
+        assert_eq!(ticks, SETTLE.as_millis() / FRAME.as_millis());
+        assert!(last <= start + SETTLE && !settle.sample(start + SETTLE * 2));
     }
 }

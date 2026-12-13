@@ -3,6 +3,9 @@ local motionState = {}
 local numberPhase = 0
 local animating = false
 local timerInterval = 1000
+-- Noctalia suspends update() during a panel transition. One that never finishes
+-- (its output vanished mid-close) suspends it for good, so track when it is due.
+local updateDue = noctalia.nowMs() + 1500
 local currentPalette = nil
 local rows = {}
 local iconCache = {}
@@ -101,11 +104,19 @@ local function resolveIcon(now)
         end
     end
 end
+-- The host fires within 1.5 intervals of a restart and retries a deferral after 50 ms.
+local function starved(now)
+    return now > updateDue + 100
+end
+
 local function setTimer(moving)
     local interval = moving and 16 or 1000
     if timerInterval ~= interval then
         timerInterval = interval
         noctalia.setUpdateInterval(interval)
+        -- A missed deadline stays missed: asking for a faster timer is not an update.
+        local now = noctalia.nowMs()
+        if not starved(now) then updateDue = now + interval * 1.5 end
     end
 end
 
@@ -275,11 +286,27 @@ render = function(now, colors)
     setTimer(animating or freshIcons > 0)
 end
 
+local function step(now)
+    local animationFrame = animating
+    local colors = animationFrame and currentPalette or palette()
+    if renderPending or animating or not currentPalette or colors.fingerprint ~= currentPalette.fingerprint then render(now, colors) end
+    if not error then
+        if not animationFrame and not animating and (numberPhase == 0 or numberPhase == 1) then resolveIcon(now) end
+        setTimer(animating or renderPending or freshIcons > 0)
+    end
+end
+
 local function accept(data)
     -- Frame packets remain deliverable while a launcher transition suspends update().
     if type(data) == "number" then
         numberPhase = data
         if not error then render() end
+        return
+    end
+    -- Ticks follow each state. They stand in for update() only while it is overdue.
+    if data == true then
+        local now = noctalia.nowMs()
+        if starved(now) then step(now) end
         return
     end
     if type(data) ~= "table" or type(data.rows) ~= "table" then
@@ -328,13 +355,8 @@ end
 
 function update()
     local now = noctalia.nowMs()
-    local animationFrame = animating
-    local colors = animationFrame and currentPalette or palette()
-    if renderPending or animating or not currentPalette or colors.fingerprint ~= currentPalette.fingerprint then render(now, colors) end
-    if not error then
-        if not animationFrame and not animating and (numberPhase == 0 or numberPhase == 1) then resolveIcon(now) end
-        setTimer(animating or renderPending or freshIcons > 0)
-    end
+    updateDue = now + timerInterval * 1.5
+    step(now)
 end
 
 function onScroll(axis, steps)
@@ -352,7 +374,8 @@ function onWorkspaceHover(entered, key)
     if entered == "true" then hovered = key elseif hovered == key then hovered = nil end
     if previous == hovered then return end
     local now = noctalia.nowMs()
-    motion.retarget(motionState, rows, hovered, now, style.animation_duration)
+    -- Hover has no ticks to ease on; without update() it must apply at once.
+    motion.retarget(motionState, rows, hovered, now, starved(now) and 0 or style.animation_duration)
     render(now)
 end
 
